@@ -1,0 +1,19 @@
+# Generated build and deployment artifacts
+**/build/
+**/dist/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# NetBeans machine-local configuration
+**/nbproject/private/
+
+# Local credentials and key material
+.env
+.env.*
+!.env.example
+**/*-local.properties
+*.jks
+*.keystore
