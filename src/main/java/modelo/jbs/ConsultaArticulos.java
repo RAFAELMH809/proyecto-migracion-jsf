@@ -1,23 +1,22 @@
 package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.RequestScoped;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.FacesException;
+import jakarta.inject.Named;
 
-@ManagedBean(name="oConsArticulos")
+@Named("oConsArticulos")
 @RequestScoped
-public class ConsultaArticulos implements Serializable{
-    
-    private Articulo[] arrArticulo = null;
-    
-    public Articulo[] getLista() {
-        Articulo oArticulo = new Articulo();
+public class ConsultaArticulos implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private Articulo[] arrArticulo;
 
-        if(arrArticulo == null) {
-            try{
-                arrArticulo = (Articulo[])oArticulo.buscarTodos();
-            } catch(Exception e){
-                e.printStackTrace();
+    public Articulo[] getLista() {
+        if (arrArticulo == null) {
+            try {
+                arrArticulo = new Articulo().buscarTodos();
+            } catch (Exception e) {
+                throw new FacesException("No se pudo consultar el catálogo de artículos.", e);
             }
         }
         return arrArticulo;

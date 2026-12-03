@@ -1,65 +1,86 @@
 package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.SessionScoped;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.FacesException;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 
-@ManagedBean(name="oEdicion")
+@Named("oEdicion")
 @SessionScoped
 public class EdicionArticulo implements Serializable {
+    private static final long serialVersionUID = 1L;
+    private static final Logger LOGGER = Logger.getLogger(EdicionArticulo.class.getName());
+
+    @Inject
+    private Identificado identificado;
+
     private String sOpe = "";
     private String claveArticulo = "";
-    //private String sDescOpe = "";
     private Articulo oArticulo = new Articulo();
-    
+
     public String almacena() {
-        String sRet = "consultarCatalogo";
-        int nAfec = 0;
-        
+        if (identificado == null || !identificado.isAdministrador()) {
+            return "index?faces-redirect=true";
+        }
+
         try {
-            if (this.sOpe.equals("insertar"))
-                nAfec = this.oArticulo.insertar();
-            else if (this.sOpe.equals("eliminar"))
-                nAfec = this.oArticulo.eliminar();
-            else
-                nAfec = this.oArticulo.modificar();
-            if (nAfec <1)
-                sRet = "failure";
+            int filasAfectadas;
+            switch (sOpe) {
+                case "insertar" -> filasAfectadas = oArticulo.insertar();
+                case "eliminar" -> filasAfectadas = oArticulo.eliminar();
+                case "modificar" -> filasAfectadas = oArticulo.modificar();
+                default -> {
+                    return "failure";
+                }
+            }
+            if (filasAfectadas < 1) {
+                return "failure";
+            }
             sOpe = "";
             claveArticulo = "";
             oArticulo = new Articulo();
-        } catch(Exception e) {
-            sRet = "error";
-            e.printStackTrace();
+            return "consultarCatalogo";
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "No se pudo guardar el artículo.", e);
+            return "error";
         }
-        return sRet;
     }
-    
+
     public void setArticulo(Articulo oArticulo) {
         this.oArticulo = oArticulo;
     }
+
     public Articulo getArticulo() {
-        if(oArticulo.getClave() == null || oArticulo.getClave().equals("")) {
-            try {
+        if (oArticulo.getClave() == null || oArticulo.getClave().isBlank()) {
+            if (claveArticulo != null && !claveArticulo.isBlank()) {
                 oArticulo.setClave(claveArticulo);
-                oArticulo.buscar();
-            } catch(Exception e){
-                e.printStackTrace();
+                try {
+                    if (!oArticulo.buscar()) {
+                        oArticulo = new Articulo();
+                    }
+                } catch (Exception e) {
+                    throw new FacesException("No se pudo cargar el artículo seleccionado.", e);
+                }
             }
         }
         return oArticulo;
     }
-    
+
     public String getDescOpe() {
-    String sRet="Agregar";
-        if (this.sOpe.equals("eliminar"))
-            sRet = "Eliminar";
-        else if (this.sOpe.equals("modificar"))
-            sRet = "Modificar";
-        return sRet;
+        if (sOpe.equals("eliminar")) {
+            return "Eliminar";
+        }
+        if (sOpe.equals("modificar")) {
+            return "Modificar";
+        }
+        return "Agregar";
     }
+
     public String getOpe() { return sOpe; }
     public void setOpe(String sOpe) { this.sOpe = sOpe; }
-    public String getClaveArticulo(){ return claveArticulo; }
-    public void setClaveArticulo(String pclave) { this.claveArticulo=pclave; }
+    public String getClaveArticulo() { return claveArticulo; }
+    public void setClaveArticulo(String claveArticulo) { this.claveArticulo = claveArticulo; }
 }

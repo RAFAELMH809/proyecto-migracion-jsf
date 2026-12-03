@@ -2,16 +2,23 @@ package modelo.jbs;
 
 import modelo.Usuario;
 import java.io.Serializable;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.RequestScoped;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpSession;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import modelo.Cliente;
 
-@ManagedBean(name="oLogin")
+@Named("oLogin")
 @RequestScoped
 public class LoginJB implements Serializable {
     private static final long serialVersionUID = 1L;
+    private static final Logger LOGGER = Logger.getLogger(LoginJB.class.getName());
+
+    @Inject
+    private Identificado identificado;
+
     private String cve;
     private String pwd;
 
@@ -21,46 +28,29 @@ public class LoginJB implements Serializable {
     public void setPwd(String value){pwd = value;}
 
     public String login() {
-        FacesContext facesContext = FacesContext.getCurrentInstance();
-        Usuario oUsu = new Cliente();
-        String sRet = "index";
-        Identificado oIdentificado;
-
-        oUsu.setClave(cve);
-        oUsu.setPsswd(pwd);
         try {
-            if(oUsu.buscarCvePwd()) {
-                oIdentificado = new Identificado();
-                oIdentificado.setUsuario(oUsu);
-                HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                session.setAttribute("oIdentificado", oIdentificado);
-            } else {
-                oUsu = new Usuario();
-                oUsu.setClave(cve);
-                oUsu.setPsswd(pwd);
-                if (oUsu.buscarCvePwd()){
-                    oIdentificado = new Identificado();
-                    oIdentificado.setUsuario(oUsu);
-                    HttpSession session = (HttpSession)facesContext.getExternalContext().getSession(false);
-                    session.setAttribute("oIdentificado", oIdentificado);
-                } else {
-                    sRet = "failure";
+            Usuario usuario = new Cliente();
+            usuario.setClave(cve);
+            usuario.setPsswd(pwd);
+            if (!usuario.buscarCvePwd()) {
+                usuario = new Usuario();
+                usuario.setClave(cve);
+                usuario.setPsswd(pwd);
+                if (!usuario.buscarCvePwd()) {
+                    return "failure";
                 }
             }
-        } catch(Exception e) {
-            sRet = "error";
-            e.printStackTrace();
+            usuario.setPsswd(null);
+            identificado.setUsuario(usuario);
+            return "index";
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "No se pudo completar el inicio de sesión.", e);
+            return "error";
         }
-        return sRet;
     }
-    public String logout(){
-        FacesContext facesContext = FacesContext.getCurrentInstance();
-        HttpSession session =
-        (HttpSession)facesContext.getExternalContext().
-        getSession(false);
-        if (session != null){
-            session.invalidate();
-        }
+
+    public String logout() {
+        FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
         return "index";
     }
 }
