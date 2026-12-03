@@ -8,6 +8,11 @@ public final class AccesoDatos implements AutoCloseable {
     private final Connection conexion;
 
     public AccesoDatos() throws SQLException {
+        try {
+            Class.forName("org.postgresql.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("No se encontró el driver JDBC de PostgreSQL.", e);
+        }
         conexion = DriverManager.getConnection(
                 obtenerVariable("TIENDASW_DB_URL"),
                 obtenerVariable("TIENDASW_DB_USER"),
