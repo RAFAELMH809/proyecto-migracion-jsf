@@ -14,7 +14,7 @@ El artefacto se genera en `target/proyectoUII.war`. Desplegarlo en Eclipse Glass
 
 ## PostgreSQL
 
-Crear primero una base PostgreSQL vacía y ejecutar, en ese orden, `script/creacion.sql` y `script/llenado.sql` con una cuenta administradora. El script crea el rol de aplicación `usrtiendasw` sin asignarle una contraseña; establecer una contraseña segura en el servidor antes de habilitar el acceso de la aplicación.
+Crear primero una base PostgreSQL vacía con codificación UTF-8 (por ejemplo, `CREATE DATABASE tiendasw WITH ENCODING 'UTF8';`) y ejecutar, en ese orden, `script/creacion.sql` y `script/llenado.sql` con una cuenta administradora. El rol `usrtiendasw` se crea sin contraseña; asígnale una mediante `\password usrtiendasw` en `psql` antes de habilitar el acceso de la aplicación.
 
 Configurar estas variables de entorno para el proceso de GlassFish antes de iniciarlo:
 
@@ -22,6 +22,8 @@ Configurar estas variables de entorno para el proceso de GlassFish antes de inic
 - `TIENDASW_DB_USER`, por ejemplo `usrtiendasw`
 - `TIENDASW_DB_PASSWORD`, contraseña configurada en PostgreSQL
 
-No se incluyen contraseñas reales en el repositorio. La carga contiene únicamente datos de demostración y contraseñas temporales; cambiarlas antes de cualquier uso no local. `llenado.sql` inserta la ficha del cliente con la misma clave que su usuario.
+No se incluyen contraseñas reales en el repositorio. La carga crea cuentas demostrativas (`admin` y `opp026`, ambas con contraseña temporal `CAMBIAR`); reemplazar esas contraseñas antes de cualquier uso no local. `llenado.sql` inserta la ficha del cliente con la misma clave que su usuario. La fecha del producto SW00003 se corrigió provisionalmente a 2012; confirmar el año con la fuente de negocio.
+
+La autenticación heredada aún compara contraseñas de usuarios en texto plano y el filtro existente permanece sin registrar; no exponer la aplicación fuera de un entorno local controlado hasta resolver esos riesgos en una fase posterior.
 
 GlassFish requiere que el driver PostgreSQL esté disponible para el proceso del servidor si se configura un pool JDBC. Esta aplicación carga el driver incluido en el WAR mediante JDBC; no necesita un pool GlassFish configurado.

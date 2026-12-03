@@ -1,7 +1,6 @@
 /* BD: tiendasw
    usr bd: usrtiendasw
-   pwd bd: usrtiendasw
-CREATE DATABASE tiendasw ENCODING = 'LATIN1';
+CREATE DATABASE tiendasw ENCODING = 'UTF8';
 */
 
 CREATE TABLE articulo (
@@ -59,8 +58,8 @@ ALTER TABLE cliente ADD CONSTRAINT FKcliente229643 FOREIGN KEY (clave) REFERENCE
 ALTER TABLE direccion ADD CONSTRAINT FKdireccion370582 FOREIGN KEY (ventaarticuloclave) REFERENCES venta (articuloclave);
 
 
-/*Usuario y Permisos*/
-CREATE USER usrtiendasw WITH PASSWORD '<CONFIGURAR_LOCALMENTE>';
+/*Rol de aplicación. Asignar la contraseña fuera del script, en el servidor PostgreSQL.*/
+CREATE ROLE usrtiendasw LOGIN;
 
 GRANT select, insert, delete, update ON articulo TO usrtiendasw;
 GRANT select, insert, delete, update ON cliente TO usrtiendasw;

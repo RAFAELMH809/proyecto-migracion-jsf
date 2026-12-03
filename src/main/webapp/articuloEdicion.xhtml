@@ -1,22 +1,22 @@
 <?xml version='1.0' encoding='UTF-8' ?> 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:ui="http://java.sun.com/jsf/facelets"
-      xmlns:h="http://java.sun.com/jsf/html"
-      xmlns:c="http://java.sun.com/jsp/jstl/core"
-      xmlns:f="http://java.sun.com/jsf/core">
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:c="jakarta.tags.core"
+      xmlns:f="jakarta.faces.core">
     <ui:composition template="/WEB-INF/facelets/templates/plantilla.xhtml">
         <ui:define name="cuerpo">
             <div id="left">
                 <p><h:graphicImage url="images/img51.jpg" class="img_l" /><h:outputText value="Cat&aacute;logo" class=" span_cont"/><br /></p>
-                <p><h:outputText value="${oEdicion.ope} art&iacute;culo"/></p>
+                <p><h:outputText value="#{oEdicion.ope} art&iacute;culo"/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form>
                     <c:choose>
-                        <c:when test="${oEdicion.ope=='modificar' and oIdentificado.administrador}">
+                        <c:when test="#{oEdicion.ope=='modificar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
                                 <h:graphicImage class="imgImagen" url="imagenes/#{oEdicion.articulo.imagen}.jpg"/>
                                 <h:panelGroup>
@@ -67,7 +67,7 @@
                                 <h:commandButton class="submit2" value="#{oEdicion.descOpe}" action="#{oEdicion.almacena}"/>
                             </h:panelGrid>
                         </c:when>
-                        <c:when test="${oEdicion.ope=='eliminar' and oIdentificado.administrador}">
+                        <c:when test="#{oEdicion.ope=='eliminar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
                                 <h:graphicImage class="imgImagen" url="imagenes/#{oEdicion.articulo.imagen}.jpg"/>
                                 <h:panelGroup>
@@ -115,7 +115,7 @@
                                 <h:commandButton class="submit2" value="#{oEdicion.descOpe}" action="#{oEdicion.almacena}"/>
                             </h:panelGrid>
                         </c:when>
-                        <c:when test="${oEdicion.ope=='insertar' and oIdentificado.administrador}">
+                        <c:when test="#{oEdicion.ope=='insertar' and oIdentificado.administrador}">
                             <h:panelGrid columns="1">
                                 <h:graphicImage class="imgImagen" url="imagenes/#{oEdicion.articulo.imagen}.jpg"/>
                                 <h:panelGroup>
@@ -163,7 +163,7 @@
                                 <h:commandButton class="submit2" value="#{oEdicion.descOpe}" action="#{oEdicion.almacena}"/>
                             </h:panelGrid>
                         </c:when>
-                        <c:when test="${ oIdentificado.cliente or !oIdentificado.identificado }">
+                        <c:when test="#{ oIdentificado.cliente or !oIdentificado.identificado }">
                             <h:outputText value="Secci&oacute;n restringida"/>
                             <br/>
                             <h:link value="Men&uacute; principal" outcome="index"/>
