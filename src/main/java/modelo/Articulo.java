@@ -3,8 +3,8 @@ package modelo;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class Articulo {
@@ -14,7 +14,7 @@ public class Articulo {
     private String clave;
     private String nombre;
     private String marca;
-    private Date fechaSalida;
+    private LocalDate fechaSalida;
     private String tipo;
     private float precio;
     private int existencia;
@@ -30,8 +30,8 @@ public class Articulo {
     public void setNombre(String nombre) { this.nombre = nombre; }
     public String getMarca() { return marca; }
     public void setMarca(String marca) { this.marca = marca; }
-    public Date getFechaSalida() { return fechaSalida; }
-    public void setFechaSalida(Date fechaSalida) { this.fechaSalida = fechaSalida; }
+    public LocalDate getFechaSalida() { return fechaSalida; }
+    public void setFechaSalida(LocalDate fechaSalida) { this.fechaSalida = fechaSalida; }
     public String getTipo() { return tipo; }
     public void setTipo(String tipo) { this.tipo = tipo; }
     public float getPrecio() { return precio; }
@@ -126,11 +126,11 @@ public class Articulo {
     }
 
     public boolean isDisponible() {
-        return fechaSalida != null && fechaSalida.before(new Date()) && existencia > 0;
+        return fechaSalida != null && fechaSalida.isBefore(LocalDate.now()) && existencia > 0;
     }
 
     public boolean isPublicado() {
-        return fechaSalida != null && fechaSalida.before(new Date());
+        return fechaSalida != null && fechaSalida.isBefore(LocalDate.now());
     }
 
     public String getMsg() {
@@ -146,7 +146,7 @@ public class Articulo {
         articulo.clave = resultados.getString("clave");
         articulo.nombre = resultados.getString("nombre");
         articulo.marca = resultados.getString("marca");
-        articulo.fechaSalida = resultados.getDate("fechasalida");
+        articulo.fechaSalida = resultados.getObject("fechasalida", LocalDate.class);
         articulo.tipo = resultados.getString("tipo");
         articulo.precio = resultados.getFloat("precio");
         articulo.existencia = resultados.getInt("existencia");
@@ -176,7 +176,7 @@ public class Articulo {
     private void asignarCamposEditables(PreparedStatement sentencia, int inicio) throws SQLException {
         sentencia.setString(inicio, nombre);
         sentencia.setString(inicio + 1, marca);
-        sentencia.setDate(inicio + 2, new java.sql.Date(fechaSalida.getTime()));
+        sentencia.setObject(inicio + 2, fechaSalida);
         sentencia.setString(inicio + 3, tipo);
         sentencia.setFloat(inicio + 4, precio);
         sentencia.setInt(inicio + 5, existencia);
