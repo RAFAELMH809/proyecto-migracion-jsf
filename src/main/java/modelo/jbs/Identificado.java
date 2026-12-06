@@ -24,6 +24,6 @@ public class Identificado implements Serializable {
     }
 
     public boolean isAdministrador() {
-        return oUsu != null && !(oUsu instanceof Cliente);
+        return oUsu != null && oUsu.getClass() == Usuario.class;
     }
 }

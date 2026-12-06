@@ -66,15 +66,9 @@
                                             </c:when>
                                             <c:when test="#{oIdentificado.administrador}">
                                                 <h:panelGroup class="txtSeleccion">
-                                                    <h:commandButton class="submit2" value="Modificar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="modificar"/>
-                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}"/>
-                                                    </h:commandButton>
+                                                    <h:commandButton class="submit2" value="Modificar" action="#{oEdicion.prepararModificacion(oArt.clave)}" rendered="#{oIdentificado.administrador}"/>
                                                     <br/>
-                                                    <h:commandButton class="submit2" value="Eliminar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                                                        <f:setPropertyActionListener target="#{oEdicion.ope}" value="eliminar"/>
-                                                        <f:setPropertyActionListener target="#{oEdicion.claveArticulo}" value="#{oArt.clave}"/>
-                                                    </h:commandButton>
+                                                    <h:commandButton class="submit2" value="Eliminar" action="#{oEdicion.prepararEliminacion(oArt.clave)}" rendered="#{oIdentificado.administrador}"/>
                                                 </h:panelGroup>
                                             </c:when>
                                         </c:choose>

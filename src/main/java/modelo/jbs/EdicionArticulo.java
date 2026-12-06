@@ -22,8 +22,8 @@ public class EdicionArticulo implements Serializable {
     private Articulo oArticulo = new Articulo();
 
     public String almacena() {
-        if (identificado == null || !identificado.isAdministrador()) {
-            return "index?faces-redirect=true";
+        if (!esAdministrador()) {
+            return accesoDenegado();
         }
 
         try {
@@ -49,8 +49,40 @@ public class EdicionArticulo implements Serializable {
         }
     }
 
-    public void setArticulo(Articulo oArticulo) {
-        this.oArticulo = oArticulo;
+    public String prepararModificacion(String clave) {
+        if (!esAdministrador()) {
+            return accesoDenegado();
+        }
+        return prepararOperacion("modificar", clave);
+    }
+
+    public String prepararEliminacion(String clave) {
+        if (!esAdministrador()) {
+            return accesoDenegado();
+        }
+        return prepararOperacion("eliminar", clave);
+    }
+
+    private String prepararOperacion(String operacion, String clave) {
+        if (clave == null || clave.isBlank()) {
+            throw new IllegalArgumentException("La clave del artículo es obligatoria.");
+        }
+        sOpe = operacion;
+        claveArticulo = clave;
+        oArticulo = new Articulo();
+        return "articuloEdicion";
+    }
+
+    private boolean esAdministrador() {
+        return identificado != null && identificado.isAdministrador();
+    }
+
+    private String accesoDenegado() {
+        LOGGER.warning("Se rechazó una operación de artículos sin rol de administrador.");
+        sOpe = "";
+        claveArticulo = "";
+        oArticulo = new Articulo();
+        return "index?faces-redirect=true";
     }
 
     public Articulo getArticulo() {
@@ -80,11 +112,11 @@ public class EdicionArticulo implements Serializable {
     }
 
     public String getOpe() { return sOpe; }
-    public void setOpe(String sOpe) { this.sOpe = sOpe; }
-    public String getClaveArticulo() { return claveArticulo; }
-    public void setClaveArticulo(String claveArticulo) { this.claveArticulo = claveArticulo; }
 
     public String prepararAlta() {
+        if (!esAdministrador()) {
+            return accesoDenegado();
+        }
         sOpe = "insertar";
         claveArticulo = "";
         oArticulo = new Articulo();
