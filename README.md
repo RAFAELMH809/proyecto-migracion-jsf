@@ -46,3 +46,9 @@ $env:TIENDASW_TEST_DB_USER = '<usuario_de_pruebas>'
 $env:TIENDASW_TEST_DB_PASSWORD = '<contraseña_de_pruebas>'
 mvn clean verify -Ppostgres-integration
 ```
+
+Las pruebas de integración del catálogo cargan más de diez artículos, incluidos registros con baja lógica, para verificar filtros combinados, recuento y paginación.
+
+## Catálogo
+
+El catálogo permite buscar por coincidencia parcial del nombre sin distinguir mayúsculas y minúsculas, y combinar filtros de marca y categoría leídos de PostgreSQL. Muestra diez artículos por página, ordenados por nombre y clave, junto con el total; las consultas excluyen los artículos con baja lógica.
