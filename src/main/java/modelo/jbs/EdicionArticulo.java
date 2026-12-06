@@ -83,4 +83,11 @@ public class EdicionArticulo implements Serializable {
     public void setOpe(String sOpe) { this.sOpe = sOpe; }
     public String getClaveArticulo() { return claveArticulo; }
     public void setClaveArticulo(String claveArticulo) { this.claveArticulo = claveArticulo; }
+
+    public String prepararAlta() {
+        sOpe = "insertar";
+        claveArticulo = "";
+        oArticulo = new Articulo();
+        return "articuloEdicion";
+    }
 }

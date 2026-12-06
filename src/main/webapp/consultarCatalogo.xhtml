@@ -95,9 +95,7 @@
                         <td id="boton" colspan="6" align="right">
                             <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
                         </td>
-                        <h:commandButton class="submit2" value="Agregar" action="articuloEdicion" rendered="#{oIdentificado.administrador}">
-                            <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar"/>
-                        </h:commandButton>
+                        <h:commandButton class="submit2" value="Agregar" action="#{oEdicion.prepararAlta}" rendered="#{oIdentificado.administrador}"/>
                     </tr>
                 </h:form>
                 <div style="height:10px"></div>
