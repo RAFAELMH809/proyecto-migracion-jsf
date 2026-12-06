@@ -27,3 +27,22 @@ No se incluyen contraseñas reales en el repositorio. La carga crea cuentas demo
 La autenticación heredada aún compara contraseñas de usuarios en texto plano y el filtro existente permanece sin registrar; no exponer la aplicación fuera de un entorno local controlado hasta resolver esos riesgos en una fase posterior.
 
 GlassFish requiere que el driver PostgreSQL esté disponible para el proceso del servidor si se configura un pool JDBC. Esta aplicación carga el driver incluido en el WAR mediante JDBC; no necesita un pool GlassFish configurado.
+
+## Pruebas automatizadas
+
+Las pruebas unitarias se ejecutan con Surefire. Para ejecutar la suite y generar el reporte HTML de JaCoCo:
+
+```powershell
+mvn clean verify
+```
+
+El reporte se genera en `target/site/jacoco/index.html`. Las pruebas de integración requieren PostgreSQL 16 en una base **exclusiva y desechable** llamada `tiendasw_test`; la suite crea y elimina el esquema `tiendasw_it`, por lo que no debe apuntarse a `tiendasw` ni a una base con datos que se quieran conservar.
+
+Configura las variables siguientes en la sesión de PowerShell (sin guardar valores reales en el repositorio) y activa Failsafe:
+
+```powershell
+$env:TIENDASW_TEST_DB_URL = 'jdbc:postgresql://localhost:5432/tiendasw_test?currentSchema=tiendasw_it'
+$env:TIENDASW_TEST_DB_USER = '<usuario_de_pruebas>'
+$env:TIENDASW_TEST_DB_PASSWORD = '<contraseña_de_pruebas>'
+mvn clean verify -Ppostgres-integration
+```
