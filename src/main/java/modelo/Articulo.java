@@ -1,5 +1,6 @@
 package modelo;
 
+import java.io.Serializable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -7,7 +8,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Articulo {
+public class Articulo implements Serializable {
+    private static final long serialVersionUID = 1L;
+    public static final int TAMANO_PAGINA = 10;
+
     private static final String COLUMNAS = "clave, nombre, marca, fechasalida, tipo, precio, "
             + "existencia, requisitoshw, requisitossw, descripcion, imagen, bajalogica";
 
@@ -61,6 +65,100 @@ public class Articulo {
             }
         }
         return articulos.toArray(Articulo[]::new);
+    }
+
+    public Articulo[] buscarPagina(String nombre, String marca, String categoria, long indicePagina)
+            throws SQLException {
+        if (indicePagina < 0) {
+            throw new IllegalArgumentException("El índice de página no puede ser negativo.");
+        }
+        long desplazamiento = Math.multiplyExact(indicePagina, (long) TAMANO_PAGINA);
+        List<String> parametros = new ArrayList<>();
+        String sql = "SELECT " + COLUMNAS + " FROM articulo"
+                + condicionesCatalogo(nombre, marca, categoria, parametros)
+                + " ORDER BY nombre ASC, clave ASC LIMIT ? OFFSET ?";
+        List<Articulo> articulos = new ArrayList<>();
+
+        try (AccesoDatos acceso = new AccesoDatos();
+             PreparedStatement sentencia = acceso.getConexion().prepareStatement(sql)) {
+            int indiceParametro = asignarFiltros(sentencia, parametros);
+            sentencia.setInt(indiceParametro++, TAMANO_PAGINA);
+            sentencia.setLong(indiceParametro, desplazamiento);
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                while (resultados.next()) {
+                    articulos.add(desdeResultado(resultados));
+                }
+            }
+        }
+        return articulos.toArray(Articulo[]::new);
+    }
+
+    public long contarCoincidencias(String nombre, String marca, String categoria) throws SQLException {
+        List<String> parametros = new ArrayList<>();
+        String sql = "SELECT COUNT(*) FROM articulo"
+                + condicionesCatalogo(nombre, marca, categoria, parametros);
+
+        try (AccesoDatos acceso = new AccesoDatos();
+             PreparedStatement sentencia = acceso.getConexion().prepareStatement(sql)) {
+            asignarFiltros(sentencia, parametros);
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                if (!resultados.next()) {
+                    throw new SQLException("La consulta del total del catálogo no devolvió resultados.");
+                }
+                return resultados.getLong(1);
+            }
+        }
+    }
+
+    public List<String> buscarMarcas() throws SQLException {
+        return buscarValoresCatalogo("marca");
+    }
+
+    public List<String> buscarCategorias() throws SQLException {
+        return buscarValoresCatalogo("tipo");
+    }
+
+    private List<String> buscarValoresCatalogo(String columna) throws SQLException {
+        String sql = "SELECT DISTINCT " + columna + " FROM articulo "
+                + "WHERE bajalogica = 0 AND " + columna + " IS NOT NULL AND TRIM("
+                + columna + ") <> '' ORDER BY " + columna + " ASC";
+        List<String> valores = new ArrayList<>();
+
+        try (AccesoDatos acceso = new AccesoDatos();
+             PreparedStatement sentencia = acceso.getConexion().prepareStatement(sql);
+             ResultSet resultados = sentencia.executeQuery()) {
+            while (resultados.next()) {
+                valores.add(resultados.getString(1));
+            }
+        }
+        return valores;
+    }
+
+    private static String condicionesCatalogo(
+            String nombre, String marca, String categoria, List<String> parametros) {
+        StringBuilder condiciones = new StringBuilder(" WHERE bajalogica = 0");
+        if (nombre != null && !nombre.isBlank()) {
+            condiciones.append(" AND nombre ILIKE ?");
+            parametros.add("%" + nombre.trim() + "%");
+        }
+        if (marca != null && !marca.isBlank()) {
+            condiciones.append(" AND marca = ?");
+            parametros.add(marca);
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            condiciones.append(" AND tipo = ?");
+            parametros.add(categoria);
+        }
+        return condiciones.toString();
+    }
+
+    private static int asignarFiltros(PreparedStatement sentencia, List<String> parametros)
+            throws SQLException {
+        int indice = 1;
+        for (String parametro : parametros) {
+            sentencia.setString(indice++, parametro);
+        }
+        return indice;
     }
 
     public boolean buscar() throws SQLException {

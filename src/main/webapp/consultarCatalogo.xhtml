@@ -15,7 +15,31 @@
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
                 <h:form id="articulos">
-                    <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
+                    <h:panelGrid columns="6">
+                        <h:outputLabel for="nombre" value="Nombre:"/>
+                        <h:inputText id="nombre" value="#{oConsArticulos.nombre}"/>
+                        <h:outputLabel for="marca" value="Marca:"/>
+                        <h:selectOneMenu id="marca" value="#{oConsArticulos.marca}">
+                            <f:selectItem itemLabel="Todas" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{oConsArticulos.marcas}"/>
+                        </h:selectOneMenu>
+                        <h:outputLabel for="categoria" value="Categor&iacute;a:"/>
+                        <h:selectOneMenu id="categoria" value="#{oConsArticulos.categoria}">
+                            <f:selectItem itemLabel="Todas" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{oConsArticulos.categorias}"/>
+                        </h:selectOneMenu>
+                    </h:panelGrid>
+                    <h:commandButton class="submit2" value="Buscar" action="#{oConsArticulos.buscar}"/>
+                    <h:commandButton class="submit2" value="Limpiar" action="#{oConsArticulos.limpiar}"/>
+                    <h:panelGroup layout="block">
+                        <h:outputText value="Total de resultados: #{oConsArticulos.totalResultados}"/>
+                        <br/>
+                        <h:outputText value="P&aacute;gina #{oConsArticulos.paginaActual} de #{oConsArticulos.totalPaginas}"/>
+                    </h:panelGroup>
+                    <h:outputText value="No se encontraron art&iacute;culos."
+                                  rendered="#{oConsArticulos.sinCoincidencias}"/>
+                    <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px"
+                                 styleClass="tablaCreada" rendered="#{not oConsArticulos.sinCoincidencias}">
                         <h:column>
                             <h:panelGrid columns="1" width="650px" columnClasses="articulo">
                                 <h:graphicImage class="imgImagen" url="/imagenes/#{oArt.imagen}.jpg"/>
@@ -85,12 +109,13 @@
                             <h:outputText class="txtDescripcion" value="#{oArt.descripcion}"/>
                         </h:column>
                     </h:dataTable>
-                    <tr>
-                        <td id="boton" colspan="6" align="right">
-                            <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
-                        </td>
-                        <h:commandButton class="submit2" value="Agregar" action="#{oEdicion.prepararAlta}" rendered="#{oIdentificado.administrador}"/>
-                    </tr>
+                    <h:commandButton class="submit2" value="Anterior" action="#{oConsArticulos.anterior}"
+                                     disabled="#{not oConsArticulos.hayAnterior}"/>
+                    <h:commandButton class="submit2" value="Siguiente" action="#{oConsArticulos.siguiente}"
+                                     disabled="#{not oConsArticulos.haySiguiente}"/>
+                    <h:commandButton class="submit2" value="Enviar" rendered="#{oIdentificado.cliente}"/>
+                    <h:commandButton class="submit2" value="Agregar" action="#{oEdicion.prepararAlta}"
+                                     rendered="#{oIdentificado.administrador}"/>
                 </h:form>
                 <div style="height:10px"></div>
                 <div style="height:15px; width: 100%"></div>

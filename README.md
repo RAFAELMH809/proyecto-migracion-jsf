@@ -46,3 +46,15 @@ $env:TIENDASW_TEST_DB_USER = '<usuario_de_pruebas>'
 $env:TIENDASW_TEST_DB_PASSWORD = '<contraseña_de_pruebas>'
 mvn clean verify -Ppostgres-integration
 ```
+
+Las pruebas de integración del catálogo cargan más de diez artículos, incluidos registros con baja lógica, para verificar filtros combinados, recuento y paginación.
+
+## Catálogo
+
+El catálogo permite buscar por coincidencia parcial del nombre sin distinguir mayúsculas y minúsculas, y combinar filtros de marca y categoría leídos de PostgreSQL. Muestra diez artículos por página, ordenados por nombre y clave, junto con el total; las consultas excluyen los artículos con baja lógica.
+
+### Cargar 21 productos adicionales
+
+Después de crear la base y cargar los cuatro productos originales, conecta pgAdmin a esa base, abre **Tools > Query Tool**, carga `script/catalogo_21_productos.sql` y ejecútalo con **F5**. El script inserta las claves `SW00005` a `SW00025` y omite claves ya existentes; no se ejecuta durante la compilación ni el despliegue. En la base inicial, el catálogo queda con 25 productos activos.
+
+Las imágenes correspondientes están en `src/main/webapp/imagenes` como `SW00005.jpg` a `SW00025.jpg`. Sus nombres coinciden con la columna `imagen`, que la vista del catálogo usa para resolver la ruta. Son ilustraciones originales creadas para el proyecto, sin imágenes de terceros; se guardaron como JPEG optimizados a 224 x 280 píxeles.
