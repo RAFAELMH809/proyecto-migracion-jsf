@@ -36,9 +36,15 @@ Las pruebas unitarias se ejecutan con Surefire. Para ejecutar la suite y generar
 mvn clean verify
 ```
 
-El reporte se genera en `target/site/jacoco/index.html`. Las pruebas de integración requieren PostgreSQL 16 en una base **exclusiva y desechable** llamada `tiendasw_test`; la suite crea y elimina el esquema `tiendasw_it`, por lo que no debe apuntarse a `tiendasw` ni a una base con datos que se quieran conservar.
+El reporte se genera en `target/site/jacoco/index.html`. Para ejecutar también las pruebas de integración se requiere Docker Desktop. El script `script/pruebas-postgres.ps1` inicia un contenedor temporal con PostgreSQL 16, crea una base **exclusiva y desechable** llamada `tiendasw_test`, configura `TIENDASW_TEST_DB_URL`, `TIENDASW_TEST_DB_USER` y `TIENDASW_TEST_DB_PASSWORD` solo durante la ejecución, y elimina el contenedor al terminar:
 
-Configura las variables siguientes en la sesión de PowerShell (sin guardar valores reales en el repositorio) y activa Failsafe:
+```powershell
+.\script\pruebas-postgres.ps1
+```
+
+El contenedor publica PostgreSQL en un puerto local temporal y no conserva un volumen. La suite crea y elimina el esquema `tiendasw_it`; no apuntes la configuración manual a `tiendasw` ni a una base con datos que quieras conservar. El reporte JaCoCo de la suite completa queda en `target/site/jacoco/index.html`.
+
+Si ya tienes una instancia PostgreSQL 16 desechable, también puedes configurar las variables para una sola sesión de PowerShell y activar Failsafe manualmente:
 
 ```powershell
 $env:TIENDASW_TEST_DB_URL = 'jdbc:postgresql://localhost:5432/tiendasw_test?currentSchema=tiendasw_it'
